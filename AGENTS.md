@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep the carousel studio client-only: imported originals and fonts stay on the user's device, and no backend is needed for editing or downloads.
+- Use the shared Canvas renderer for both previews and exports so downloaded PNGs match the visible compositions exactly.
