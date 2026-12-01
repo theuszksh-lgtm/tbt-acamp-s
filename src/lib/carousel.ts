@@ -33,6 +33,8 @@ export interface ReferenceAsset {
   url: string;
 }
 
+export const BUILTIN_PHOTOS: PhotoAsset[] = [8771,8772,8768,8769,8770,8767,8773].map(n => ({id: "original-"+n, name: "IMG_"+n+".JPG.jpeg", url: "/IMG_"+n+".JPG.jpeg"}));
+
 const CARD_CONTENT: ReadonlyArray<
   Pick<CarouselCard, "id" | "kicker" | "title" | "subtitle">
 > = [
@@ -75,15 +77,15 @@ const CARD_CONTENT: ReadonlyArray<
   {
     id: 7,
     kicker: "ATÉ O PRÓXIMO ENCONTRO",
-    title: "Já estamos com saudades!",
-    subtitle: "Que essas memórias façam o coração sorrir de novo.",
+    title: "O que você tá esperando pra viver as melhores férias da sua vida?",
+    subtitle: "",
   },
 ];
 
 export function createDefaultCards(): CarouselCard[] {
   return CARD_CONTENT.map((card) => ({
     ...card,
-    imageId: null,
+    imageId: BUILTIN_PHOTOS[card.id - 1]?.id ?? null,
     zoom: 1,
     offsetX: 0,
     offsetY: 0,
@@ -116,7 +118,7 @@ export function restoreCards(value: unknown): CarouselCard[] {
       zoom: numberInRange(candidate["zoom"], 1, 1, 2.5),
       offsetX: numberInRange(candidate["offsetX"], 0, -100, 100),
       offsetY: numberInRange(candidate["offsetY"], 0, -100, 100),
-      imageId: null,
+      imageId: typeof candidate["imageId"] === "string" && BUILTIN_PHOTOS.some(p => p.id === candidate["imageId"]) ? String(candidate["imageId"]) : fallback.imageId,
     };
   });
 }
