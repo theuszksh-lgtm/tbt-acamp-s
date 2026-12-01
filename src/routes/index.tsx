@@ -20,6 +20,7 @@ import { CardCanvas } from "@/components/studio/CardCanvas";
 import { EditorPanel } from "@/components/studio/EditorPanel";
 import {
   createDefaultCards,
+  BUILTIN_PHOTOS,
   DEFAULT_FONT_FAMILY,
   restoreCards,
   type CarouselCard,
@@ -30,7 +31,7 @@ import {
 import { downloadCarouselZip, downloadCurrentCard } from "@/lib/export-cards";
 import { createPhotoAssets, importFontZip, importIdvZip } from "@/lib/studio-files";
 
-const STORAGE_KEY = "tbt-acamps-studio-v1";
+const STORAGE_KEY = "tbt-acamps-studio-v2";
 const CARD_LABELS = ["CAPA", "ALEGRIA", "AMIZADES", "MOMENTOS", "JUVENTUDE", "ENCONTRO", "SAUDADES"];
 
 export const Route = createFileRoute("/")({
@@ -57,7 +58,7 @@ export const Route = createFileRoute("/")({
 function StudioPage() {
   const [cards, setCards] = useState<CarouselCard[]>(createDefaultCards);
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [photos, setPhotos] = useState<PhotoAsset[]>([]);
+  const [photos, setPhotos] = useState<PhotoAsset[]>(() => [...BUILTIN_PHOTOS]);
   const [fonts, setFonts] = useState<FontAsset[]>([]);
   const [references, setReferences] = useState<ReferenceAsset[]>([]);
   const [psdNames, setPsdNames] = useState<string[]>([]);
