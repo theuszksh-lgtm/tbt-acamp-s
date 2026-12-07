@@ -621,35 +621,45 @@ function renderMissing(
   addGrain(ctx, 7);
 }
 
+// Photo-first editorial layout, inspired by the official cyan / yellow / orange card.
+function drawFlag(ctx: CanvasRenderingContext2D,x:number,y:number,scale:number,color:string) {
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.strokeStyle=color;ctx.lineWidth=12;ctx.lineJoin="round";ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(0,4);ctx.lineTo(46,-12);ctx.lineTo(91,20);ctx.lineTo(151,24);ctx.lineTo(89,55);ctx.lineTo(44,43);ctx.lineTo(0,70);ctx.closePath();ctx.stroke();ctx.restore();
+}
 export function renderCard(
   ctx: CanvasRenderingContext2D,
   card: CarouselCard,
   image: HTMLImageElement | null,
   fontFamily: string = DEFAULT_FONT_FAMILY,
 ) {
-  ctx.clearRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
+  ctx.clearRect(0,0,CARD_WIDTH,CARD_HEIGHT);
   ctx.save();
-  switch (card.id) {
-    case 1:
-      renderCover(ctx, card, image, fontFamily);
-      break;
-    case 2:
-      renderJoy(ctx, card, image, fontFamily);
-      break;
-    case 3:
-      renderFriends(ctx, card, image, fontFamily);
-      break;
-    case 4:
-      renderMoments(ctx, card, image, fontFamily);
-      break;
-    case 5:
-      renderYouth(ctx, card, image, fontFamily);
-      break;
-    case 6:
-      renderGod(ctx, card, image, fontFamily);
-      break;
-    default:
-      renderMissing(ctx, card, image, fontFamily);
-  }
+  const cover=card.id===1, last=card.id===7;
+  const yellow=BRAND_COLORS.yellow, orange=BRAND_COLORS.orange, cream=BRAND_COLORS.cream;
+  ctx.fillStyle=BRAND_COLORS.cyan;ctx.fillRect(0,0,1080,1350);
+  // Wide photographic frame preserves the group composition rather than cropping faces into a tall rectangle.
+  const photoY=cover?105:last?110:94, photoH=cover?760:last?660:875;
+  drawPhoto(ctx,card,image,{x:0,y:photoY,w:1080,h:photoH},fontFamily,{});
+  const shade=ctx.createLinearGradient(0,photoY,0,photoY+photoH);
+  shade.addColorStop(0,"rgba(0,45,56,.20)");shade.addColorStop(.60,"rgba(0,45,56,0)");shade.addColorStop(1,"rgba(0,65,75,.58)");
+  ctx.fillStyle=shade;ctx.fillRect(0,photoY,1080,photoH);
+  ctx.fillStyle=BRAND_COLORS.cyan;ctx.beginPath();ctx.moveTo(0,photoY+photoH-50);ctx.lineTo(1080,photoY+photoH-125);ctx.lineTo(1080,1350);ctx.lineTo(0,1350);ctx.closePath();ctx.fill();
+  ctx.fillStyle=yellow;ctx.fillRect(0,0,1080,14);
+  drawFittedText(ctx,"ACAMPAMENTO DE JOVENS SHALOM",52,30,820,{size:29,minSize:20,maxHeight:48,color:cream,weight:700,fontFamily});
+  drawFlag(ctx,940,38,.55,yellow);
+  const textY=cover?795:last?720:photoY+photoH-25;
+  ctx.save();ctx.translate(0,textY);
+  ctx.fillStyle=orange;ctx.fillRect(54,0,Math.min(970,cover?660: last?920:760),12);
+  const titleSize=cover?190:last?112:110;
+  const titleHeight=cover?320:last?460:240;
+  ctx.shadowColor="#d84d00";ctx.shadowOffsetY=cover?12:6;
+  drawFittedText(ctx,card.title,540,28,960,{size:titleSize,minSize:42,maxHeight:titleHeight,color:cover?cream:yellow,align:"center",lineHeight:.88,fontFamily});
+  ctx.restore();
+  if(card.subtitle&&!last)drawFittedText(ctx,card.subtitle,540,cover?1150:1190,910,{size:34,minSize:22,maxHeight:68,color:cream,align:"center",weight:500,uppercase:false,fontFamily});
+  // Reinterpret the original flag / tent motif and orange sticker palette without copying event dates.
+  ctx.save();ctx.translate(965,1240);ctx.strokeStyle=yellow;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-45,30);ctx.lineTo(0,-45);ctx.lineTo(45,30);ctx.closePath();ctx.moveTo(0,-45);ctx.lineTo(0,30);ctx.stroke();ctx.restore();
+  drawFittedText(ctx,card.kicker,54,1265,790,{size:23,minSize:18,maxHeight:35,color:cream,weight:700,fontFamily});
+  drawFittedText(ctx,String(card.id).padStart(2,"0")+" / 07",540,1304,300,{size:22,maxHeight:30,color:yellow,align:"center",weight:700,fontFamily});
+  addGrain(ctx,card.id,true);
   ctx.restore();
 }
