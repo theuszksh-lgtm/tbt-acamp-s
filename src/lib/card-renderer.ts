@@ -621,45 +621,46 @@ function renderMissing(
   addGrain(ctx, 7);
 }
 
-// Photo-first editorial layout, inspired by the official cyan / yellow / orange card.
-function drawFlag(ctx: CanvasRenderingContext2D,x:number,y:number,scale:number,color:string) {
-  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.strokeStyle=color;ctx.lineWidth=12;ctx.lineJoin="round";ctx.lineCap="round";
-  ctx.beginPath();ctx.moveTo(0,4);ctx.lineTo(46,-12);ctx.lineTo(91,20);ctx.lineTo(151,24);ctx.lineTo(89,55);ctx.lineTo(44,43);ctx.lineTo(0,70);ctx.closePath();ctx.stroke();ctx.restore();
+// Full-bleed photographic carousel with a torn-paper seam and outlined display type.
+function paperEdge(ctx:CanvasRenderingContext2D,side:"left"|"right",seed:number){
+ const edge=side==="left"?0:1080,dir=side==="left"?1:-1;
+ ctx.beginPath();ctx.moveTo(edge,0);
+ for(let y=0;y<=1350;y+=9){const wave=7+Math.abs(Math.sin(y*.027+seed)*Math.sin(y*.19+seed))*19+Math.sin(y*.006+seed)*5;ctx.lineTo(edge+dir*wave,y);}
+ ctx.lineTo(edge,1350);ctx.closePath();ctx.fillStyle="#f7f2e8";ctx.fill();
 }
-export function renderCard(
-  ctx: CanvasRenderingContext2D,
-  card: CarouselCard,
-  image: HTMLImageElement | null,
-  fontFamily: string = DEFAULT_FONT_FAMILY,
-) {
-  ctx.clearRect(0,0,CARD_WIDTH,CARD_HEIGHT);
-  ctx.save();
-  const cover=card.id===1, last=card.id===7;
-  const yellow=BRAND_COLORS.yellow, orange=BRAND_COLORS.orange, cream=BRAND_COLORS.cream;
-  ctx.fillStyle=BRAND_COLORS.cyan;ctx.fillRect(0,0,1080,1350);
-  // Wide photographic frame preserves the group composition rather than cropping faces into a tall rectangle.
-  const photoY=cover?105:last?110:94, photoH=cover?760:last?660:875;
-  drawPhoto(ctx,card,image,{x:0,y:photoY,w:1080,h:photoH},fontFamily,{});
-  const shade=ctx.createLinearGradient(0,photoY,0,photoY+photoH);
-  shade.addColorStop(0,"rgba(0,45,56,.20)");shade.addColorStop(.60,"rgba(0,45,56,0)");shade.addColorStop(1,"rgba(0,65,75,.58)");
-  ctx.fillStyle=shade;ctx.fillRect(0,photoY,1080,photoH);
-  ctx.fillStyle=BRAND_COLORS.cyan;ctx.beginPath();ctx.moveTo(0,photoY+photoH-50);ctx.lineTo(1080,photoY+photoH-125);ctx.lineTo(1080,1350);ctx.lineTo(0,1350);ctx.closePath();ctx.fill();
-  ctx.fillStyle=yellow;ctx.fillRect(0,0,1080,14);
-  drawFittedText(ctx,"ACAMPAMENTO DE JOVENS SHALOM",52,30,820,{size:29,minSize:20,maxHeight:48,color:cream,weight:700,fontFamily});
-  drawFlag(ctx,940,38,.55,yellow);
-  const textY=cover?795:last?720:photoY+photoH-25;
-  ctx.save();ctx.translate(0,textY);
-  ctx.fillStyle=orange;ctx.fillRect(54,0,Math.min(970,cover?660: last?920:760),12);
-  const titleSize=cover?190:last?112:110;
-  const titleHeight=cover?320:last?460:240;
-  ctx.shadowColor="#d84d00";ctx.shadowOffsetY=cover?12:6;
-  drawFittedText(ctx,card.title,540,28,960,{size:titleSize,minSize:42,maxHeight:titleHeight,color:cover?cream:yellow,align:"center",lineHeight:.88,fontFamily});
-  ctx.restore();
-  if(card.subtitle&&!last)drawFittedText(ctx,card.subtitle,540,cover?1150:1190,910,{size:34,minSize:22,maxHeight:68,color:cream,align:"center",weight:500,uppercase:false,fontFamily});
-  // Reinterpret the original flag / tent motif and orange sticker palette without copying event dates.
-  ctx.save();ctx.translate(965,1240);ctx.strokeStyle=yellow;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-45,30);ctx.lineTo(0,-45);ctx.lineTo(45,30);ctx.closePath();ctx.moveTo(0,-45);ctx.lineTo(0,30);ctx.stroke();ctx.restore();
-  drawFittedText(ctx,card.kicker,54,1265,790,{size:23,minSize:18,maxHeight:35,color:cream,weight:700,fontFamily});
-  drawFittedText(ctx,String(card.id).padStart(2,"0")+" / 07",540,1304,300,{size:22,maxHeight:30,color:yellow,align:"center",weight:700,fontFamily});
-  addGrain(ctx,card.id,true);
-  ctx.restore();
+function outlinedTitle(ctx:CanvasRenderingContext2D,text:string,top:number,width:number,initial:number,maxHeight:number,fontFamily:string,accent:string){
+ let size=initial,lines:string[]=[];
+ for(;size>=36;size-=2){
+  ctx.font="900 "+size+"px "+fontStack(fontFamily);
+  lines=text.toUpperCase().split("\n").flatMap(p=>wrapParagraph(ctx,p,width));
+  if(size+(lines.length-1)*size*.98<=maxHeight)break;
+ }
+ ctx.textAlign="center";ctx.textBaseline="alphabetic";ctx.lineJoin="round";
+ lines.forEach((line,i)=>{
+  const y=top+size+i*size*.98;
+  ctx.strokeStyle="#073b3e";ctx.lineWidth=Math.max(8,size*.15);ctx.strokeText(line,540,y,width);
+  ctx.strokeStyle=accent;ctx.lineWidth=Math.max(4,size*.075);ctx.strokeText(line,540,y,width);
+  ctx.fillStyle="#fff9ed";ctx.fillText(line,540,y,width);
+ });
+}
+function flagMark(ctx:CanvasRenderingContext2D){
+ ctx.save();ctx.translate(68,65);ctx.scale(.57,.57);ctx.strokeStyle="#ffdf77";ctx.lineWidth=13;ctx.lineJoin="round";ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(0,4);ctx.lineTo(46,-12);ctx.lineTo(91,20);ctx.lineTo(151,24);ctx.lineTo(89,55);ctx.lineTo(44,43);ctx.lineTo(0,70);ctx.closePath();ctx.stroke();ctx.restore();
+}
+export function renderCard(ctx:CanvasRenderingContext2D,card:CarouselCard,image:HTMLImageElement|null,fontFamily:string=DEFAULT_FONT_FAMILY){
+ ctx.clearRect(0,0,1080,1350);ctx.save();
+ const cover=card.id===1,last=card.id===7;
+ ctx.fillStyle=BRAND_COLORS.cyanDark;ctx.fillRect(0,0,1080,1350);
+ drawPhoto(ctx,card,image,{x:0,y:0,w:1080,h:1350},fontFamily,{});
+ const grade=ctx.createLinearGradient(0,0,0,1350);
+ grade.addColorStop(0,"rgba(0,37,46,.25)");grade.addColorStop(.38,"rgba(0,0,0,0)");grade.addColorStop(.62,"rgba(0,0,0,.04)");grade.addColorStop(1,last?"rgba(0,24,35,.90)":"rgba(0,24,35,.72)");
+ ctx.fillStyle=grade;ctx.fillRect(0,0,1080,1350);
+ if(card.id>1)paperEdge(ctx,"left",card.id-1);
+ if(card.id<7)paperEdge(ctx,"right",card.id);
+ flagMark(ctx);
+ const accent=card.id%2?"#ff6500":"#009ca6";
+ outlinedTitle(ctx,card.title,cover?890:last?790:965,930,cover?152:last?100:105,cover?270:last?410:230,fontFamily,accent);
+ if(card.subtitle)drawFittedText(ctx,card.subtitle,540,1190,880,{size:31,minSize:20,maxHeight:65,color:"#fff9ed",weight:500,align:"center",uppercase:false,fontFamily});
+ drawFittedText(ctx,"ACAMPAMENTO DE JOVENS SHALOM",540,1285,900,{size:23,minSize:18,maxHeight:35,color:"#fff9ed",weight:700,align:"center",fontFamily});
+ ctx.restore();
 }
