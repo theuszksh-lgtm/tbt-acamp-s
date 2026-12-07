@@ -31,7 +31,7 @@ import {
 import { downloadCarouselZip, downloadCurrentCard } from "@/lib/export-cards";
 import { createPhotoAssets, importFontZip, importIdvZip } from "@/lib/studio-files";
 
-const STORAGE_KEY = "tbt-acamps-studio-v2";
+const STORAGE_KEY = "tbt-acamps-studio-v3";
 const CARD_LABELS = ["CAPA", "ALEGRIA", "AMIZADES", "MOMENTOS", "JUVENTUDE", "ENCONTRO", "SAUDADES"];
 
 export const Route = createFileRoute("/")({
