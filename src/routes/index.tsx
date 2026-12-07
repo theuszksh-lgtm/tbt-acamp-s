@@ -60,7 +60,7 @@ function StudioPage() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [photos, setPhotos] = useState<PhotoAsset[]>(() => [...BUILTIN_PHOTOS]);
   const [fonts, setFonts] = useState<FontAsset[]>([]);
-  const [references, setReferences] = useState<ReferenceAsset[]>([]);
+  const [references, setReferences] = useState<ReferenceAsset[]>([{id:"official-idv",name:"CARD 1 - Acamps 2027.png",url:"/CARD%201%20-%20Acamps%202027.png"}]);
   const [psdNames, setPsdNames] = useState<string[]>([]);
   const [fontFamily, setFontFamily] = useState(DEFAULT_FONT_FAMILY);
   const [panel, setPanel] = useState<"edit" | "assets">("edit");
@@ -70,6 +70,26 @@ function StudioPage() {
   const [progress, setProgress] = useState(0);
   const cardRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      try {
+        const response = await fetch("/FONTES-20261207T183619Z-1-001.zip");
+        if (!response.ok) throw new Error("ZIP indisponível");
+        const blob = await response.blob();
+        const imported = await importFontZip(new File([blob], "fontes.zip"));
+        if (!active) return;
+        setFonts(current => [...current, ...imported]);
+        const display = imported.find(f => /obviously.*(bold|black|heavy)/i.test(f.name)) ?? imported.find(f => /fuse.*(display|bold)/i.test(f.name)) ?? imported.find(f => /obviously/i.test(f.name)) ?? imported[0];
+        if (display) setFontFamily(current => current === DEFAULT_FONT_FAMILY ? display.family : current);
+      } catch {
+        if (active) toast.error("Não foi possível carregar as fontes oficiais. Importe o ZIP pela aba Arquivos.");
+      }
+    };
+    void load();
+    return () => { active = false; };
+  }, []);
 
   const selectedCard = cards[selectedIndex] ?? cards[0];
   const selectedPhoto = photos.find((photo) => photo.id === selectedCard?.imageId) ?? null;
