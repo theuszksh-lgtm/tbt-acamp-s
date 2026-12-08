@@ -638,16 +638,26 @@ function compactTitle(ctx:CanvasRenderingContext2D,text:string,top:number,width:
  ctx.save();
  ctx.font="900 "+Math.max(32,size)+"px "+fontStack(fontFamily);
  ctx.textAlign=right?"right":"left";ctx.textBaseline="alphabetic";
- ctx.fillStyle="#00B5CC";ctx.shadowColor="rgba(0,0,0,.34)";ctx.shadowBlur=5;ctx.shadowOffsetY=2;
+ ctx.fillStyle=BRAND_COLORS.yellow;ctx.shadowColor="rgba(0,0,0,.34)";ctx.shadowBlur=5;ctx.shadowOffsetY=2;
  if("letterSpacing" in ctx)ctx.letterSpacing="-2px";
  lines.forEach((line,i)=>ctx.fillText(line,right?1004:76,top+size+i*size*.80,width));
  ctx.restore();
 }
-function flagMark(ctx:CanvasRenderingContext2D){
- ctx.save();ctx.translate(68,65);ctx.scale(.57,.57);ctx.strokeStyle="#ffdf77";ctx.lineWidth=13;ctx.lineJoin="round";ctx.lineCap="round";
- ctx.beginPath();ctx.moveTo(0,4);ctx.lineTo(46,-12);ctx.lineTo(91,20);ctx.lineTo(151,24);ctx.lineTo(89,55);ctx.lineTo(44,43);ctx.lineTo(0,70);ctx.closePath();ctx.stroke();ctx.restore();
+export interface BrandAssets { cabin: HTMLImageElement; logo: HTMLImageElement }
+let brandPromise: Promise<BrandAssets> | undefined;
+function loadBrandImage(src:string):Promise<HTMLImageElement>{
+ return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error("Não foi possível carregar o elemento oficial: "+src));img.src=src;});
 }
-export function renderCard(ctx:CanvasRenderingContext2D,card:CarouselCard,image:HTMLImageElement|null,fontFamily:string=DEFAULT_FONT_FAMILY){
+export function loadBrandAssets():Promise<BrandAssets>{
+ if(!brandPromise)brandPromise=Promise.all([loadBrandImage("/Cabana%20branca.png"),loadBrandImage("/Acamps.png")]).then(([cabin,logo])=>({cabin,logo})).catch(err=>{brandPromise=undefined;throw err;});
+ return brandPromise;
+}
+function drawBrand(ctx:CanvasRenderingContext2D,img:HTMLImageElement,x:number,y:number,w:number,h:number){
+ const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight);
+ const dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
+ ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+}
+export function renderCard(ctx:CanvasRenderingContext2D,card:CarouselCard,image:HTMLImageElement|null,fontFamily:string=DEFAULT_FONT_FAMILY,brand?:BrandAssets){
  ctx.clearRect(0,0,1080,1350);ctx.save();
  const cover=card.id===1,last=card.id===7;
  ctx.fillStyle=BRAND_COLORS.cyanDark;ctx.fillRect(0,0,1080,1350);
@@ -657,11 +667,11 @@ export function renderCard(ctx:CanvasRenderingContext2D,card:CarouselCard,image:
  ctx.fillStyle=grade;ctx.fillRect(0,0,1080,1350);
  if(card.id>1)paperEdge(ctx,"left",card.id-1);
  if(card.id<7)paperEdge(ctx,"right",card.id);
- flagMark(ctx);
+ if(brand)drawBrand(ctx,brand.cabin,76,32,105,90);
  const right=card.id%2===0;
  const titleText=cover&&card.title==="TBT DO ACAMP’S"?"TBT DO\nACAMP’S":cover&&card.title==="TBT DO ACAMP\'S"?"TBT DO\nACAMP\'S":card.title;
- compactTitle(ctx,titleText,cover?90:last?790:970,cover?850:last?920:870,cover?162:last?110:118,cover?340:last?410:220,fontFamily,right);
- if(card.subtitle)drawFittedText(ctx,card.subtitle,540,1190,880,{size:31,minSize:20,maxHeight:65,color:"#fff9ed",weight:500,align:"center",uppercase:false,fontFamily});
- drawFittedText(ctx,"ACAMPAMENTO DE JOVENS SHALOM",540,1285,900,{size:23,minSize:18,maxHeight:35,color:"#fff9ed",weight:700,align:"center",fontFamily});
+ compactTitle(ctx,titleText,cover?135:last?750:920,cover?850:last?920:870,cover?162:last?110:118,cover?340:last?410:220,fontFamily,right);
+ if(card.subtitle)drawFittedText(ctx,card.subtitle,540,1155,880,{size:31,minSize:20,maxHeight:65,color:"#fff9ed",weight:500,align:"center",uppercase:false,fontFamily});
+ if(brand)drawBrand(ctx,brand.logo,365,1235,350,85);
  ctx.restore();
 }
