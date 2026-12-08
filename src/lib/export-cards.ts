@@ -1,5 +1,5 @@
 import JSZip from "jszip";
-import { renderCard } from "@/lib/card-renderer";
+import { renderCard, loadBrandAssets } from "@/lib/card-renderer";
 import {
   CARD_HEIGHT,
   CARD_WIDTH,
@@ -32,13 +32,13 @@ export async function createCardPng(
   photos: PhotoAsset[],
   fontFamily: string,
 ): Promise<Blob> {
-  const [image] = await Promise.all([getCardImage(card, photos), waitForFont(fontFamily)]);
+  const [image, brand] = await Promise.all([getCardImage(card, photos), loadBrandAssets(), waitForFont(fontFamily)]);
   const canvas = document.createElement("canvas");
   canvas.width = CARD_WIDTH;
   canvas.height = CARD_HEIGHT;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Seu navegador não conseguiu preparar a exportação.");
-  renderCard(ctx, card, image, fontFamily);
+  renderCard(ctx, card, image, fontFamily, brand);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
