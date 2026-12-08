@@ -81,7 +81,8 @@ function StudioPage() {
         const imported = await importFontZip(new File([blob], "fontes.zip"));
         if (!active) return;
         setFonts(current => [...current, ...imported]);
-        const display = imported.find(f => /obviously.*(bold|black|heavy)/i.test(f.name)) ?? imported.find(f => /fuse.*(display|bold)/i.test(f.name)) ?? imported.find(f => /obviously/i.test(f.name)) ?? imported[0];
+        const ranked = imported.filter(f => /obviously/i.test(f.name) && /black|heavy|bold/i.test(f.name) && !/italic|oblique|condensed|narrow|wide|extended/i.test(f.name)).sort((a,b) => Number(/black|heavy/i.test(b.name)) - Number(/black|heavy/i.test(a.name)));
+        const display = ranked[0] ?? imported.find(f => /fuse/i.test(f.name) && /black|heavy|bold/i.test(f.name) && !/italic|oblique/i.test(f.name));
         if (display) setFontFamily(current => current === DEFAULT_FONT_FAMILY ? display.family : current);
       } catch {
         if (active) toast.error("Não foi possível carregar as fontes oficiais. Importe o ZIP pela aba Arquivos.");
