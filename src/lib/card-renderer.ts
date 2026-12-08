@@ -44,7 +44,7 @@ interface PhotoOptions {
 }
 
 function fontStack(fontFamily: string) {
-  return `"${fontFamily.replaceAll('"', "")}", "${DEFAULT_FONT_FAMILY}", "Arial Narrow", sans-serif`;
+  return fontFamily === DEFAULT_FONT_FAMILY ? `"Arial Black", Arial, sans-serif` : `"${fontFamily.replaceAll('"', "")}", "Arial Black", Arial, sans-serif`;
 }
 
 function wrapParagraph(
@@ -628,20 +628,20 @@ function paperEdge(ctx:CanvasRenderingContext2D,side:"left"|"right",seed:number)
  for(let y=0;y<=1350;y+=9){const wave=7+Math.abs(Math.sin(y*.027+seed)*Math.sin(y*.19+seed))*19+Math.sin(y*.006+seed)*5;ctx.lineTo(edge+dir*wave,y);}
  ctx.lineTo(edge,1350);ctx.closePath();ctx.fillStyle="#f7f2e8";ctx.fill();
 }
-function outlinedTitle(ctx:CanvasRenderingContext2D,text:string,top:number,width:number,initial:number,maxHeight:number,fontFamily:string,accent:string){
+function compactTitle(ctx:CanvasRenderingContext2D,text:string,top:number,width:number,initial:number,maxHeight:number,fontFamily:string,right=false){
  let size=initial,lines:string[]=[];
- for(;size>=36;size-=2){
+ for(;size>=32;size-=2){
   ctx.font="900 "+size+"px "+fontStack(fontFamily);
   lines=text.toUpperCase().split("\n").flatMap(p=>wrapParagraph(ctx,p,width));
-  if(size+(lines.length-1)*size*.98<=maxHeight)break;
+  if(size+(lines.length-1)*size*.80<=maxHeight && lines.every(l=>ctx.measureText(l).width<=width))break;
  }
- ctx.textAlign="center";ctx.textBaseline="alphabetic";ctx.lineJoin="round";
- lines.forEach((line,i)=>{
-  const y=top+size+i*size*.98;
-  ctx.strokeStyle="#073b3e";ctx.lineWidth=Math.max(8,size*.15);ctx.strokeText(line,540,y,width);
-  ctx.strokeStyle=accent;ctx.lineWidth=Math.max(4,size*.075);ctx.strokeText(line,540,y,width);
-  ctx.fillStyle="#fff9ed";ctx.fillText(line,540,y,width);
- });
+ ctx.save();
+ ctx.font="900 "+Math.max(32,size)+"px "+fontStack(fontFamily);
+ ctx.textAlign=right?"right":"left";ctx.textBaseline="alphabetic";
+ ctx.fillStyle="#ffdf77";ctx.shadowColor="rgba(0,0,0,.34)";ctx.shadowBlur=5;ctx.shadowOffsetY=2;
+ if("letterSpacing" in ctx)ctx.letterSpacing="-2px";
+ lines.forEach((line,i)=>ctx.fillText(line,right?1004:76,top+size+i*size*.80,width));
+ ctx.restore();
 }
 function flagMark(ctx:CanvasRenderingContext2D){
  ctx.save();ctx.translate(68,65);ctx.scale(.57,.57);ctx.strokeStyle="#ffdf77";ctx.lineWidth=13;ctx.lineJoin="round";ctx.lineCap="round";
@@ -653,13 +653,14 @@ export function renderCard(ctx:CanvasRenderingContext2D,card:CarouselCard,image:
  ctx.fillStyle=BRAND_COLORS.cyanDark;ctx.fillRect(0,0,1080,1350);
  drawPhoto(ctx,card,image,{x:0,y:0,w:1080,h:1350},fontFamily,{});
  const grade=ctx.createLinearGradient(0,0,0,1350);
- grade.addColorStop(0,"rgba(0,37,46,.25)");grade.addColorStop(.38,"rgba(0,0,0,0)");grade.addColorStop(.62,"rgba(0,0,0,.04)");grade.addColorStop(1,last?"rgba(0,24,35,.90)":"rgba(0,24,35,.72)");
+ grade.addColorStop(0,cover?"rgba(0,24,30,.45)":"rgba(0,37,46,.12)");grade.addColorStop(.38,"rgba(0,0,0,0)");grade.addColorStop(.62,"rgba(0,0,0,.04)");grade.addColorStop(1,last?"rgba(0,24,35,.90)":"rgba(0,24,35,.72)");
  ctx.fillStyle=grade;ctx.fillRect(0,0,1080,1350);
  if(card.id>1)paperEdge(ctx,"left",card.id-1);
  if(card.id<7)paperEdge(ctx,"right",card.id);
  flagMark(ctx);
- const accent=card.id%2?"#ff6500":"#009ca6";
- outlinedTitle(ctx,card.title,cover?890:last?790:965,930,cover?152:last?100:105,cover?270:last?410:230,fontFamily,accent);
+ const right=card.id%2===0;
+ const titleText=cover&&card.title==="TBT DO ACAMP’S"?"TBT DO\nACAMP’S":cover&&card.title==="TBT DO ACAMP\'S"?"TBT DO\nACAMP\'S":card.title;
+ compactTitle(ctx,titleText,cover?90:last?790:970,cover?850:last?920:870,cover?162:last?110:118,cover?340:last?410:220,fontFamily,right);
  if(card.subtitle)drawFittedText(ctx,card.subtitle,540,1190,880,{size:31,minSize:20,maxHeight:65,color:"#fff9ed",weight:500,align:"center",uppercase:false,fontFamily});
  drawFittedText(ctx,"ACAMPAMENTO DE JOVENS SHALOM",540,1285,900,{size:23,minSize:18,maxHeight:35,color:"#fff9ed",weight:700,align:"center",fontFamily});
  ctx.restore();
