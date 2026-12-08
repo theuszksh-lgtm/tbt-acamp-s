@@ -638,7 +638,7 @@ function compactTitle(ctx:CanvasRenderingContext2D,text:string,top:number,width:
  ctx.save();
  ctx.font="900 "+Math.max(32,size)+"px "+fontStack(fontFamily);
  ctx.textAlign=right?"right":"left";ctx.textBaseline="alphabetic";
- ctx.fillStyle="#ffdf77";ctx.shadowColor="rgba(0,0,0,.34)";ctx.shadowBlur=5;ctx.shadowOffsetY=2;
+ ctx.fillStyle="#00B5CC";ctx.shadowColor="rgba(0,0,0,.34)";ctx.shadowBlur=5;ctx.shadowOffsetY=2;
  if("letterSpacing" in ctx)ctx.letterSpacing="-2px";
  lines.forEach((line,i)=>ctx.fillText(line,right?1004:76,top+size+i*size*.80,width));
  ctx.restore();
