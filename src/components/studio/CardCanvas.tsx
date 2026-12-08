@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { renderCard } from "@/lib/card-renderer";
+import { renderCard, loadBrandAssets, type BrandAssets } from "@/lib/card-renderer";
 import {
   CARD_HEIGHT,
   CARD_WIDTH,
@@ -16,6 +16,8 @@ interface CardCanvasProps {
 
 export function CardCanvas({ card, photo, fontFamily, className }: CardCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [brand, setBrand] = useState<BrandAssets>();
+  useEffect(() => { let active=true; void loadBrandAssets().then(value=>{if(active)setBrand(value);}).catch(console.error); return ()=>{active=false;}; }, []);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
 
   useEffect(() => {
@@ -46,7 +48,7 @@ export function CardCanvas({ card, photo, fontFamily, className }: CardCanvasPro
     const draw = () => {
       if (!active || !canvasRef.current) return;
       const ctx = canvasRef.current.getContext("2d");
-      if (ctx) renderCard(ctx, card, image, fontFamily);
+      if (ctx) renderCard(ctx, card, image, fontFamily, brand);
     };
 
     draw();
@@ -54,7 +56,7 @@ export function CardCanvas({ card, photo, fontFamily, className }: CardCanvasPro
     return () => {
       active = false;
     };
-  }, [card, fontFamily, image]);
+  }, [card, fontFamily, image, brand]);
 
   return (
     <canvas
