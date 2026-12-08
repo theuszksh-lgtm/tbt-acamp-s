@@ -284,7 +284,7 @@ function StudioPage() {
             ) : (
               <Download className="size-4" />
             )}
-            <span className="hidden sm:inline">Baixar card</span> PNG
+            <span>Baixar card PNG</span>
           </button>
           <button
             type="button"
@@ -297,7 +297,7 @@ function StudioPage() {
             ) : (
               <FileArchive className="size-4" />
             )}
-            {exporting === "zip" ? `${progress}%` : "Exportar ZIP"}
+            {exporting === "zip" ? `Baixando ${progress}%` : "Baixar todos (ZIP)"}
           </button>
         </div>
       </header>
@@ -412,6 +412,14 @@ function StudioPage() {
             </div>
           </div>
 
+          <div className="flex flex-wrap items-center gap-3 px-5 pb-4 sm:px-8">
+            <button type="button" disabled={exporting !== null} onClick={() => void handlePngExport()} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#087e96] px-5 py-3 font-bold text-white shadow-sm hover:bg-[#006f78] disabled:opacity-50">
+              <Download className="size-5" /> {exporting === "png" ? "Preparando PNG..." : `Baixar card ${String(selectedIndex + 1).padStart(2, "0")} (PNG)`}
+            </button>
+            <button type="button" disabled={exporting !== null} onClick={() => void handleZipExport()} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#ffdf77] px-5 py-3 font-bold text-[#073b3e] shadow-sm hover:brightness-95 disabled:opacity-50">
+              <FileArchive className="size-5" /> {exporting === "zip" ? `Preparando ${progress}%` : "Baixar carrossel completo (ZIP)"}
+            </button>
+          </div>
           <div className="workspace-texture mx-3 flex min-h-[460px] flex-1 items-center overflow-hidden rounded-[28px] border border-border/70 sm:mx-6 lg:min-h-0">
             <div
               ref={scrollRef}
