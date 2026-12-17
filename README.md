@@ -63,4 +63,4 @@ Abra uma issue descrevendo a proposta, crie uma branch, execute npm run lint, np
 
 ## Licença
 
-A definição da licença de distribuição do código está pendente de confirmação do mantenedor. Materiais de terceiros não estão automaticamente licenciados.
+O código próprio que o mantenedor tem direito de licenciar é disponibilizado sob a [licença MIT](LICENSE). Fotografias, fontes, logotipos, marcas, artes institucionais e demais materiais de terceiros não estão abrangidos por essa licença e permanecem sujeitos às respectivas autorizações e licenças. Dependências mantêm suas licenças originais.
