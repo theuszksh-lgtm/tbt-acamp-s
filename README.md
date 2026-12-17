@@ -1,24 +1,28 @@
 # TBT Acamp's
 
-a
+## O que é
 
-This project was built with [Lovable](https://lovable.dev).
+Estúdio web para criação de carrosséis de Instagram com sete artes de 1080 × 1350 pixels.
 
-## Build with Lovable
+## Objetivo
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/0959fc94-86a6-4ff3-97a5-60cf631152e0).
+Agilizar a produção de conteúdo da comunicação e preservar a identidade visual e as fotografias originais do evento.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## Funcionalidades e escopo
 
-## Development
+Edição de textos, prévia horizontal contínua, importação de fotos e exportação PNG ou ZIP.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Desenvolvimento
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+Desenvolvimento individual. Projeto iniciado com auxílio do Lovable e mantido via GitHub.
+
+Para projetos com a estrutura web disponível, instale Node.js e npm e execute:
+
+```bash
+git clone https://github.com/theuszksh-lgtm/tbt-acamp-s.git
+cd tbt-acamp-s
+npm install
 npm run dev
 ```
+
+A configuração de serviços externos, quando necessária, deve ser feita localmente, sem publicar credenciais. Utilize somente fotografias, fontes e elementos gráficos autorizados.
